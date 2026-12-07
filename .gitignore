@@ -1,0 +1,5 @@
+# Local preview settings
+.claude/
+
+# Draft answer for the course reflection, not part of the site
+DESIGN-NOTES.md

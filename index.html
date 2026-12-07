@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liam Balmaceda, computer science student at UIUC</title>
+  <meta name="description" content="Liam Balmaceda is a computer science student at the University of Illinois Urbana-Champaign who builds web apps for his community. Projects, skills, and how to reach him.">
+  <link rel="canonical" href="https://cellocode98.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cellocode98.github.io/">
+  <meta property="og:title" content="Liam Balmaceda">
+  <meta property="og:description" content="Computer science student at UIUC. Projects from Wheeling, IL to Urbana-Champaign.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    // Apply a saved theme before the page paints, so it never flashes the wrong one.
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top">Liam Balmaceda</a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="name">
+      <div class="wrap">
+        <h1 id="name">Liam Balmaceda</h1>
+        <p class="role">Computer science student at the University of Illinois Urbana&#8209;Champaign. I build web apps for the people around me, from community groups in my hometown to my classmates.</p>
+        <div class="actions">
+          <a class="button button-primary" href="mailto:liammb3@illinois.edu">Email me</a>
+          <a class="button" href="https://github.com/cellocode98">GitHub</a>
+          <a class="button" href="#projects">See my projects</a>
+        </div>
+
+        <div class="mini-route">
+          <p class="mini-stop">
+            <span class="mini-dot" aria-hidden="true"></span>
+            <strong>Wheeling, IL</strong>
+            <span>Where I started building</span>
+          </p>
+          <div class="mini-track" aria-hidden="true"><span></span></div>
+          <p class="mini-stop mini-stop-end">
+            <span class="mini-dot" aria-hidden="true"></span>
+            <strong>Urbana&#8209;Champaign, IL</strong>
+            <span>UIUC, class of 2030</span>
+            <em class="you-are-here">You are here</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap section-grid">
+        <h2 id="about-title">About me</h2>
+        <div class="section-body">
+          <div class="prose">
+            <p>I'm a first-year computer science student at UIUC. I grew up in Wheeling, a suburb northwest of Chicago, and I got into programming by building things for myself, like a Discord bot and an AI tool that analyzes Valorant gameplay.</p>
+            <p>In high school I started building for other people. Bridge, my Congressional App Challenge entry, helps volunteers find opportunities and track their hours, and Hands Off Wheeling gives a community group in my hometown a place to collect and map reports. I like projects with a real person on the other end, and I like seeing them all the way through to a live site people can use.</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Studying</dt>
+              <dd>B.S. in Computer Science at UIUC, graduating May 2030</dd>
+            </div>
+            <div>
+              <dt>Coursework</dt>
+              <dd>CS 124 with the CS 124H honors project, linear algebra, multivariable calculus, differential equations, and mechanics</dd>
+            </div>
+            <div>
+              <dt>Outside class</dt>
+              <dd>Three years as a math peer tutor, and co-secretary of my high school's National Honor Society chapter</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap section-grid">
+        <h2 id="skills-title">Skills</h2>
+        <div class="section-body">
+          <p class="hint">Select a skill to highlight the projects where I used it.</p>
+          <div class="skill-groups">
+            <div class="skill-group">
+              <h3>Languages</h3>
+              <ul class="skills">
+                <li><button class="skill" type="button" data-skill="TypeScript" aria-pressed="false">TypeScript</button></li>
+                <li><button class="skill" type="button" data-skill="JavaScript" aria-pressed="false">JavaScript</button></li>
+                <li><button class="skill" type="button" data-skill="Python" aria-pressed="false">Python</button></li>
+                <li><span class="skill skill-static">Java</span></li>
+                <li><span class="skill skill-static">HTML and CSS</span></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <h3>Frameworks and libraries</h3>
+              <ul class="skills">
+                <li><button class="skill" type="button" data-skill="React" aria-pressed="false">React</button></li>
+                <li><button class="skill" type="button" data-skill="Next.js" aria-pressed="false">Next.js</button></li>
+                <li><button class="skill" type="button" data-skill="Tailwind CSS" aria-pressed="false">Tailwind CSS</button></li>
+                <li><button class="skill" type="button" data-skill="Leaflet" aria-pressed="false">Leaflet</button></li>
+                <li><button class="skill" type="button" data-skill="discord.py" aria-pressed="false">discord.py</button></li>
+                <li><button class="skill" type="button" data-skill="OpenCV" aria-pressed="false">OpenCV</button></li>
+              </ul>
+            </div>
+            <div class="skill-group">
+              <h3>Tools and services</h3>
+              <ul class="skills">
+                <li><button class="skill" type="button" data-skill="Supabase" aria-pressed="false">Supabase</button></li>
+                <li><button class="skill" type="button" data-skill="Firebase" aria-pressed="false">Firebase</button></li>
+                <li><button class="skill" type="button" data-skill="Vercel" aria-pressed="false">Vercel</button></li>
+                <li><button class="skill" type="button" data-skill="Vite" aria-pressed="false">Vite</button></li>
+                <li><button class="skill" type="button" data-skill="Playwright" aria-pressed="false">Playwright</button></li>
+                <li><button class="skill" type="button" data-skill="Claude API" aria-pressed="false">Claude API</button></li>
+                <li><span class="skill skill-static">Git and GitHub</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap section-grid">
+        <div class="section-head">
+          <h2 id="projects-title">Projects</h2>
+          <p class="lede">In the order I built them, from my hometown to campus.</p>
+        </div>
+        <div class="section-body">
+          <div class="filter-status" aria-live="polite">
+            <p class="filter-text"></p>
+            <button class="filter-clear" type="button" hidden>Show all projects</button>
+          </div>
+
+          <ol class="route">
+            <li class="city">
+              <span class="marker marker-city" aria-hidden="true"></span>
+              <h3 class="city-name">Wheeling, IL</h3>
+              <p class="city-note">My hometown, through high school</p>
+            </li>
+
+            <li class="stop">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">2024</p>
+              <h4>Ayaka, a Discord bot</h4>
+              <p>A multipurpose Discord bot and one of my first projects. It welcomes new members, has moderation commands like kick, ban, and mute, runs mini-games like rock-paper-scissors and tic-tac-toe, and replies in character through an AI chat API.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>Python</li>
+                <li>discord.py</li>
+              </ul>
+              <p class="links"><span class="private">Code is private</span></p>
+            </li>
+
+            <li class="stop">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">2025 to 2026</p>
+              <h4>ValAI</h4>
+              <p>A desktop tool that watches Valorant gameplay, live or from a recording, and suggests the best play for the situation on screen. It uses YOLOv8 object detection to find players and weapons, remembers earlier moments in the match, and talks back with text-to-speech.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>Python</li>
+                <li>YOLOv8</li>
+                <li>OpenCV</li>
+                <li>CustomTkinter</li>
+                <li>discord.py</li>
+              </ul>
+              <p class="links"><span class="private">Code is private</span></p>
+            </li>
+
+            <li class="stop stop-featured">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">Fall 2025, for the Congressional App Challenge</p>
+              <h4>Bridge</h4>
+              <p>A web app that helps volunteers find opportunities and keep track of their service. Volunteers sign up for events, submit proof of their hours, and see it all on a dashboard and calendar. An impact score (one point per hour, 1.5 times for featured events) feeds a leaderboard, and an AI assistant answers questions from volunteers and organizations.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>TypeScript</li>
+                <li>Next.js</li>
+                <li>React</li>
+                <li>Tailwind CSS</li>
+                <li>Supabase</li>
+                <li>Recharts</li>
+                <li>Vercel</li>
+              </ul>
+              <p class="links"><a href="https://github.com/cellocode98/bridge">Code on GitHub</a></p>
+            </li>
+
+            <li class="stop stop-featured">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">2025 to 2026, volunteer developer</p>
+              <h4>Hands Off Wheeling</h4>
+              <p>A community reporting site I built on my own for a Wheeling organization, with nearly 1,000 Instagram followers, that shares information about immigration enforcement. Residents submit reports with photos, anonymously if they want, and an interactive map plots every report so people can spot patterns. The site works in English and Spanish, and organizers moderate reports through an admin login.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>TypeScript</li>
+                <li>Next.js</li>
+                <li>React</li>
+                <li>Tailwind CSS</li>
+                <li>Supabase</li>
+                <li>Leaflet</li>
+                <li>Vercel</li>
+              </ul>
+              <p class="links"><a href="https://handsoffwheeling.vercel.app">Visit the live site</a><span class="private">Code is private</span></p>
+            </li>
+
+            <li class="leg">
+              <p>About 160 miles south, most of it on I&#8209;57</p>
+            </li>
+
+            <li class="city">
+              <span class="marker marker-city" aria-hidden="true"></span>
+              <h3 class="city-name">Urbana&#8209;Champaign, IL</h3>
+              <p class="city-note">UIUC, starting fall 2026</p>
+            </li>
+
+            <li class="stop">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">Fall 2026, CS 124H team project</p>
+              <h4>FlashBack</h4>
+              <p>A study tool from my CS 124H team: paste in your notes and it turns them into flashcards you can flip through and quiz yourself on. I built the frontend, connected it to a teammate's API, and worked out with him how errors, slow responses, and very long notes are handled on both sides.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>React</li>
+                <li>JavaScript</li>
+                <li>Python</li>
+                <li>FastAPI</li>
+                <li>Gemini API</li>
+              </ul>
+              <p class="links"><span class="private">Code is in a private course repository</span></p>
+            </li>
+
+            <li class="stop stop-featured">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">Fall 2026, CS 124 project</p>
+              <h4>NextUp</h4>
+              <p>A to-do app for procrastinators. Instead of a long list, it shows only the one task to do next, and you press Start to focus with Mochi, a study buddy who grows as you level up. It has focus and break timers, a lower-pressure "just 5 minutes" start, XP, streaks, habits, a weekly review, and focus sounds generated in the browser. It installs as an app that works offline, and unit tests plus a Playwright suite check it in real Chrome at laptop and phone sizes.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>TypeScript</li>
+                <li>React</li>
+                <li>Vite</li>
+                <li>Vitest</li>
+                <li>Playwright</li>
+                <li>Claude API</li>
+              </ul>
+              <p class="links"><span class="private">Code is in a private course repository</span></p>
+            </li>
+
+            <li class="stop">
+              <span class="marker" aria-hidden="true"></span>
+              <p class="when">Fall 2026, CS 124H assignment</p>
+              <h4>GeoUIUC profile fix</h4>
+              <p>I joined GeoUIUC, a campus guessing game built by an earlier CS 124H team, and tracked down why its profile page crashed. The page read the signed-in user before Firebase had reported one, so I changed it to wait for Firebase. Signed-out visitors now go to the login page, and refreshing the profile no longer crashes.</p>
+              <ul class="tech" aria-label="Technologies used">
+                <li>JavaScript</li>
+                <li>Next.js</li>
+                <li>React</li>
+                <li>Firebase</li>
+              </ul>
+              <p class="links"><a href="https://github.com/cellocode98/FA26-MP-Codebases-GeoUIUC/pull/1">Read the pull request</a></p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="wrap section-grid">
+        <h2 id="contact-title">Contact</h2>
+        <div class="section-body">
+          <p class="contact-lede">Email is the best way to reach me. I'm glad to talk about any of these projects, a class, or something you're building.</p>
+          <ul class="contact-list">
+            <li>
+              <span class="contact-label">Email</span>
+              <a href="mailto:liammb3@illinois.edu">liammb3@illinois.edu</a>
+              <button class="copy-button" type="button" data-copy="liammb3@illinois.edu">Copy</button>
+            </li>
+            <li>
+              <span class="contact-label">GitHub</span>
+              <a href="https://github.com/cellocode98">github.com/cellocode98</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by Liam Balmaceda with HTML, CSS, and JavaScript. Set in Overpass, a typeface based on the lettering on US highway signs. Last updated December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

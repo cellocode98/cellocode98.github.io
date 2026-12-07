@@ -1,0 +1,29 @@
+# Liam Balmaceda, portfolio
+
+A one-page portfolio in plain HTML, CSS, and JavaScript. There's no build step: the files you see are the site.
+
+## Files
+
+- `index.html`: all the words on the page. Each project is an `<li class="stop">` in the Projects section.
+- `styles.css`: colors, fonts, and layout. The color palette is at the top.
+- `script.js`: the light/dark switch, skill highlighting, the route filling in as you scroll, and the email Copy button.
+- `favicon.svg`: the tab icon.
+
+## Add or change a project
+
+Copy an existing `<li class="stop">` in `index.html` and edit it. The technologies go in its `<ul class="tech">`. A skill button in the Skills section matches a project when its `data-skill` is exactly the same text as one of the project's technologies, and the count on the button updates by itself.
+
+## Preview it on your computer
+
+```powershell
+python -m http.server 4173
+```
+
+Then open http://localhost:4173.
+
+## Publish it
+
+Any static host works, since it's just files:
+
+- **GitHub Pages**: put the files in a public repository named `cellocode98.github.io`, and the site appears at https://cellocode98.github.io.
+- **Vercel**: import the repository at vercel.com/new (no settings to change), then set the project's domain to something like `liambalmaceda.vercel.app`.
