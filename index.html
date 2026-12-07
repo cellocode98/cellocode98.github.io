@@ -18,16 +18,37 @@
       var saved = localStorage.getItem("theme");
       if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
     } catch (e) {}
+    // Play the odometer intro on the first page view of a visit, unless motion is turned down.
+    try {
+      if (!sessionStorage.getItem("intro-seen") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("intro");
+      }
+    } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="script.js?v=2" defer></script>
-  <script src="world.js?v=2" type="module"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="script.js?v=3" defer></script>
+  <script src="world.js?v=3" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="intro-overlay" aria-hidden="true">
+    <div class="intro-inner">
+      <div class="odometer">
+        <span class="odometer-face">
+          <span class="wheel"><span class="wheel-strip">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</span></span>
+          <span class="wheel"><span class="wheel-strip">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</span></span>
+          <span class="wheel"><span class="wheel-strip">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</span></span>
+          <span class="wheel wheel-tenths"><span class="wheel-strip">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</span></span>
+        </span>
+        <span class="odometer-unit">mi</span>
+      </div>
+      <p class="intro-caption">Wheeling, IL to Urbana&#8209;Champaign, IL</p>
+    </div>
+  </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -195,6 +216,7 @@
               <span class="marker" aria-hidden="true"></span>
               <p class="when">Fall 2025, for the Congressional App Challenge</p>
               <h4>Bridge</h4>
+              <figure class="shot"><img src="images/bridge.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Bridge's volunteer dashboard, with total hours, hours by cause, an impact score, and a calendar of upcoming events"></figure>
               <p>A web app that helps volunteers find opportunities and keep track of their service. Volunteers sign up for events, submit proof of their hours, and see it all on a dashboard and calendar. An impact score (one point per hour, 1.5 times for featured events) feeds a leaderboard, and an AI assistant answers questions from volunteers and organizations.</p>
               <ul class="tech" aria-label="Technologies used">
                 <li>TypeScript</li>
@@ -212,6 +234,7 @@
               <span class="marker" aria-hidden="true"></span>
               <p class="when">2025 to 2026, volunteer developer</p>
               <h4>Hands Off Wheeling</h4>
+              <figure class="shot"><img src="images/hands-off-wheeling.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The Hands Off Wheeling home page, with buttons to view reports and the map, and a note on why reporting matters"></figure>
               <p>A community reporting site I built on my own for a Wheeling organization, with nearly 1,000 Instagram followers, that shares information about immigration enforcement. Residents submit reports with photos, anonymously if they want, and an interactive map plots every report so people can spot patterns. The site works in English and Spanish, and organizers moderate reports through an admin login.</p>
               <ul class="tech" aria-label="Technologies used">
                 <li>TypeScript</li>
@@ -254,6 +277,7 @@
               <span class="marker" aria-hidden="true"></span>
               <p class="when">Fall 2026, CS 124 project</p>
               <h4>NextUp</h4>
+              <figure class="shot"><img src="images/nextup.webp" width="1280" height="800" loading="lazy" decoding="async" alt="NextUp's home screen, with Mochi at a desk, today's progress, and the one task to do next"></figure>
               <p>A to-do app for procrastinators. Instead of a long list, it shows only the one task to do next, and you press Start to focus with Mochi, a study buddy who grows as you level up. It has focus and break timers, a lower-pressure "just 5 minutes" start, XP, streaks, habits, a weekly review, and focus sounds generated in the browser. It installs as an app that works offline, and unit tests plus a Playwright suite check it in real Chrome at laptop and phone sizes.</p>
               <ul class="tech" aria-label="Technologies used">
                 <li>TypeScript</li>

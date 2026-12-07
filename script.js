@@ -124,6 +124,74 @@ window.addEventListener("scroll", requestUpdate, { passive: true });
 window.addEventListener("resize", requestUpdate);
 updateRoute();
 
+/* ---------- Intro: the odometer ---------- */
+
+// Counts the 160 miles from Wheeling to Urbana-Champaign while world.js draws the route,
+// then lets the page slide in. Any key, click, tap, or scroll skips to the end.
+const intro = document.querySelector(".intro-overlay");
+if (intro && root.classList.contains("intro")) runIntro();
+
+function runIntro() {
+  try {
+    sessionStorage.setItem("intro-seen", "yes");
+  } catch (e) {
+    // Without storage the intro may play again on the next page view. That's fine.
+  }
+  const MILES = 160;
+  const DRIVE = 2200; // ms
+  const strips = [...intro.querySelectorAll(".wheel-strip")]; // hundreds, tens, ones, tenths
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const smooth = (u) => u * u * (3 - 2 * u); // world.js eases the route the same way
+  let begin = 0;
+  let ended = false;
+
+  // Like a real odometer: the tenths wheel turns all the time, and each wheel to its left
+  // turns over only while the one to its right goes from 9 to 0.
+  function showMiles(miles) {
+    const carry = (place) => clamp((miles % place - (place - 0.1)) / 0.1, 0, 1);
+    const positions = [
+      (Math.floor(miles / 100) % 10) + carry(100),
+      (Math.floor(miles / 10) % 10) + carry(10),
+      (Math.floor(miles) % 10) + carry(1),
+      (miles * 10) % 10,
+    ];
+    strips.forEach((strip, i) => strip.style.setProperty("--pos", positions[i].toFixed(3)));
+  }
+
+  function tick(now) {
+    if (ended) return;
+    const u = clamp((now - begin) / DRIVE, 0, 1);
+    showMiles(MILES * smooth(u));
+    if (u < 1) requestAnimationFrame(tick);
+    else setTimeout(finish, 450);
+  }
+
+  function go() {
+    if (begin || ended) return;
+    begin = performance.now();
+    // world.js reads this to draw the route and drive the car in step with the odometer.
+    window.introDrive = { start: begin, duration: DRIVE };
+    requestAnimationFrame(tick);
+  }
+
+  function finish() {
+    if (ended) return;
+    ended = true;
+    showMiles(MILES);
+    root.classList.add("intro-out");
+    setTimeout(() => root.classList.remove("intro", "intro-out"), 1200);
+    skipEvents.forEach((type) => window.removeEventListener(type, finish));
+  }
+
+  // Wait a moment for the 3D map, so the route draws in with the count.
+  document.addEventListener("world:ready", go, { once: true });
+  setTimeout(go, 900);
+  const skipEvents = ["keydown", "pointerdown", "wheel", "touchstart"];
+  skipEvents.forEach((type) => window.addEventListener(type, finish, { passive: true }));
+  // In a background tab nothing animates, so don't make anyone sit through it later.
+  if (document.hidden) finish();
+}
+
 /* ---------- Copy email ---------- */
 
 // Older browsers and some embedded views block the Clipboard API, so fall back to a hidden text box.

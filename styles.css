@@ -573,6 +573,22 @@ button.skill[aria-pressed="true"] .count {
 }
 .stop-featured h4 { font-size: 1.875rem; }
 
+/* Screenshots sit in a raised frame, like the billboards on the 3D map. */
+.shot {
+  margin: 0.4rem 0 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 4px 0 var(--edge);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+:root[data-active-theme="dark"] .shot img { filter: brightness(0.88); }
+
 .tech {
   display: flex;
   flex-wrap: wrap;
@@ -764,6 +780,145 @@ button.skill[aria-pressed="true"] .count {
       transparent calc(var(--content-edge) + 10vw)
     );
   }
+}
+
+/* The intro: an odometer counts the 160 miles from Wheeling to Urbana-Champaign
+   while the route draws itself on the map, then the page slides in.
+   script.js runs it; the "intro" class comes from the inline script in index.html. */
+
+.intro-overlay { display: none; }
+
+.intro .intro-overlay {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Sits right where your name appears once the page slides in. */
+.intro-inner {
+  position: absolute;
+  top: calc(4rem + clamp(4rem, 12vw, 8rem));
+  left: var(--gutter);
+  right: var(--gutter);
+}
+
+.odometer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15em;
+  font-size: clamp(3.25rem, 13vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dark housing, raised like the buttons. */
+.odometer-face {
+  display: flex;
+  gap: 0.06em;
+  padding: 0.1em;
+  border-radius: 0.14em;
+  background: #18223a;
+  box-shadow: 0 0.06em 0 var(--route-edge), 0 0 0 2px #2c3a5e inset;
+}
+
+.wheel {
+  position: relative;
+  display: block;
+  width: 0.68em;
+  height: 1.1em;
+  overflow: hidden;
+  border-radius: 0.06em;
+  background: #26324f;
+  color: #f3f5ef;
+}
+/* Shading so each wheel reads as a drum turning toward you. */
+.wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(5, 10, 22, 0.55), transparent 32%, transparent 68%, rgba(5, 10, 22, 0.55));
+}
+.wheel-tenths {
+  background: var(--corn);
+  color: #18223a;
+}
+.wheel-tenths::before {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  bottom: 0.14em;
+  width: 0.08em;
+  height: 0.08em;
+  border-radius: 50%;
+  background: #f3f5ef;
+  z-index: 1;
+}
+
+.wheel-strip {
+  display: block;
+  padding-top: 0.12em;
+  line-height: 1.1em;
+  text-align: center;
+  transform: translateY(calc(var(--pos, 0) * -1.1em));
+}
+
+.odometer-unit {
+  padding-bottom: 0.1em;
+  color: var(--ink);
+  font-size: 0.34em;
+}
+
+.intro-caption {
+  margin-top: 1.1rem;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
+  font-weight: 600;
+}
+
+/* While the odometer runs, only the map shows. */
+.intro:not(.intro-out) .site-header,
+.intro:not(.intro-out) main,
+.intro:not(.intro-out) .site-footer,
+.intro:not(.intro-out) .world-scrim {
+  opacity: 0;
+  /* If script.js never loads, show the page anyway. */
+  animation: intro-failsafe 0.01s linear 8s forwards;
+}
+.intro:not(.intro-out) .intro-overlay {
+  animation: intro-failsafe-hide 0.01s linear 8s forwards;
+}
+/* The hero's own route waits for the intro too. */
+.intro:not(.intro-out) .mini-track span,
+.intro:not(.intro-out) .you-are-here { animation-play-state: paused; }
+
+.intro-out .intro-inner {
+  opacity: 0;
+  transform: translateY(-1rem);
+  transition: opacity 0.4s ease, transform 0.5s ease;
+}
+.intro-out .site-header,
+.intro-out .world-scrim { transition: opacity 0.7s ease; }
+.intro-out .hero .wrap > * { animation: intro-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.intro-out .hero .wrap > :nth-child(2) { animation-delay: 0.08s; }
+.intro-out .hero .wrap > :nth-child(3) { animation-delay: 0.16s; }
+.intro-out .hero .wrap > :nth-child(4) { animation-delay: 0.24s; }
+
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(1.25rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes intro-failsafe {
+  to { opacity: 1; }
+}
+@keyframes intro-failsafe-hide {
+  to { visibility: hidden; }
+}
+
+@media (min-width: 64rem) {
+  .intro-inner { left: calc(clamp(1rem, 4vw, 4rem) + var(--gutter)); }
 }
 
 /* Small screens */

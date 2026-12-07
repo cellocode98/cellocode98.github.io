@@ -1,6 +1,7 @@
 /*
   The 3D map behind the page: Illinois farm fields, the route from Wheeling to
   Urbana-Champaign, a small town at each end, and a pin for every project.
+  A project with a screenshot gets a roadside billboard showing it instead of a pin.
   The camera follows whatever section you're reading. If WebGL isn't available,
   this file does nothing and the page stays 2D.
 */
@@ -23,6 +24,7 @@ const PALETTES = {
     routeGlow: 0,
     ink: "#18223a",
     pinFace: "#f7f8f4",
+    screen: 1,
     corn: "#edb92b",
     hemiSky: "#ffffff",
     hemiGround: "#c4ccb6",
@@ -41,6 +43,7 @@ const PALETTES = {
     routeGlow: 0.55,
     ink: "#c9d2e6",
     pinFace: "#1d2840",
+    screen: 0.86,
     corn: "#f2c744",
     hemiSky: "#5d72aa",
     hemiGround: "#0a111d",
@@ -141,6 +144,38 @@ function start() {
   scene.add(routeMesh);
   const routeIndexCount = routeGeometry.index.count;
 
+  /* ---------- Where each project goes ---------- */
+
+  // A spot on the route for each project, in page order: 0 is Wheeling and 1 is Urbana-Champaign.
+  const stopEls = [...document.querySelectorAll(".route .stop")];
+  const stopTs = [0.055, 0.095, 0.135, 0.23, 0.865, 0.92, 0.975];
+  const BOARD = { width: 16, height: 10, legs: 5.5, setback: 13 };
+  const stops = stopEls.map((el, i) => {
+    const t = stopTs[i] ?? 0.5;
+    const tangent = curve.getTangentAt(t);
+    const across = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+    const shot = el.querySelector(".shot img");
+    const stop = { el, t, shot };
+    if (shot) {
+      // Set back on the far side of the road, angled toward drivers coming from Wheeling.
+      stop.boardCenter = curve.getPointAt(t).addScaledVector(across, -BOARD.setback).setY(0);
+      stop.facing = across.clone().addScaledVector(tangent, -0.35).normalize();
+    }
+    return stop;
+  });
+  const boardSpots = stops.filter((stop) => stop.shot).map((stop) => stop.boardCenter);
+  const nearBoard = (x, z, pad) => boardSpots.some((c) => Math.hypot(c.x - x, c.z - z) < BOARD.width / 2 + pad);
+  // Nothing tall between a billboard and the camera that looks at it.
+  const blocksBoard = (x, z) =>
+    stops.some(({ boardCenter: c, facing: f }) => {
+      if (!c) return false;
+      const dx = x - c.x;
+      const dz = z - c.z;
+      const ahead = dx * f.x + dz * f.z;
+      const aside = Math.abs(dx * f.z - dz * f.x);
+      return ahead > -2 && ahead < 45 && aside < BOARD.width / 2 + 4;
+    });
+
   /* ---------- Ground and fields ---------- */
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1200), new THREE.MeshLambertMaterial());
@@ -160,7 +195,7 @@ function start() {
     for (let gz = -24; gz <= 24; gz++) {
       const x = gx * 10;
       const z = gz * 10;
-      if (distToRoute(x, z) < 6.5 || inTown(x, z, 3)) continue;
+      if (distToRoute(x, z) < 6.5 || inTown(x, z, 3) || nearBoard(x, z, 4)) continue;
       const kind = Math.floor(rand() * 6);
       const height = kind < 2 ? 1.1 + rand() * 0.6 : kind < 4 ? 0.55 + rand() * 0.3 : 0.15 + rand() * 0.15;
       fieldSpots.push({ x, z, kind, height });
@@ -182,7 +217,7 @@ function start() {
     const onRoadX = rand() < 0.5;
     const x = onRoadX ? Math.round(rand() * 68 - 34) * 10 + 5 : rand() * 680 - 340;
     const z = onRoadX ? rand() * 480 - 240 : Math.round(rand() * 48 - 24) * 10 + 5;
-    if (distToRoute(x, z) < 4 || inTown(x, z, -6)) continue;
+    if (distToRoute(x, z) < 4 || inTown(x, z, -6) || nearBoard(x, z, 1) || blocksBoard(x, z)) continue;
     treeSpots.push({ x, z, s: 0.8 + rand() * 0.7 });
   }
   const treeGeometry = new THREE.ConeGeometry(1.3, 3.8, 6);
@@ -205,7 +240,7 @@ function start() {
         const x = town.center.x + gx + (r() - 0.5) * 1.5;
         const z = town.center.z + gz + (r() - 0.5) * 1.5;
         const d = Math.hypot(gx, gz) / town.radius;
-        if (d > 1 || r() > 1 - d * d * 0.75 || distToRoute(x, z) < 4.5) continue;
+        if (d > 1 || r() > 1 - d * d * 0.75 || distToRoute(x, z) < 4.5 || nearBoard(x, z, 2) || blocksBoard(x, z)) continue;
         const tall = r() < town.tall * (1.4 - d);
         const h = tall ? 7 + r() * 8 : 1.4 + r() * (town.tall > 0.1 ? 4 : 2.4);
         const spot = { x, z, w: 2.4 + r() * 2, d: 2.4 + r() * 2, h };
@@ -265,14 +300,55 @@ function start() {
     makePin({ t: 0.835, side: -5, height: 11, headRadius: 2.1, ringColorKey: "ink" }),
   ];
 
-  const stopEls = [...document.querySelectorAll(".route .stop")];
-  const stopTs = [0.055, 0.1, 0.145, 0.19, 0.875, 0.92, 0.965];
-  const projectPins = stopEls.map((el, i) => {
-    const pin = makePin({ t: stopTs[i] ?? 0.5, side: i % 2 ? 4.5 : -4.5, height: 6, headRadius: 1.25, ringColorKey: "route" });
-    pin.el = el;
-    pin.name = el.querySelector("h4")?.textContent.trim() ?? "";
+  /* ---------- Billboards for projects with a screenshot ---------- */
+
+  const textureLoader = new THREE.TextureLoader();
+
+  function makeBoard(stop) {
+    const { width: W, height: H, legs: L } = BOARD;
+    const group = new THREE.Group();
+    group.position.copy(stop.boardCenter);
+    group.rotation.y = Math.atan2(stop.facing.x, stop.facing.z); // the screen faces stop.facing
+    const frameMaterial = new THREE.MeshLambertMaterial();
+    // Unlit, so the screenshot shows its real colors (and glows a little at night).
+    const screenMaterial = new THREE.MeshBasicMaterial({ fog: false });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(W + 1, H + 1, 0.7), frameMaterial);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), screenMaterial);
+    screen.position.z = 0.36;
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.3, 1.8), poleMaterial);
+    ledge.position.set(0, -H / 2 - 0.65, 0.6);
+    const panel = new THREE.Group();
+    panel.add(frame, screen, ledge);
+    panel.position.y = L + H / 2 + 0.5;
+    group.add(panel);
+    for (const side of [-1, 1]) {
+      const leg = new THREE.Mesh(poleGeometry, poleMaterial);
+      leg.scale.set(1.8, L + 1, 1.8);
+      leg.position.x = side * (W / 2 - 2.5);
+      group.add(leg);
+    }
+    group.traverse((o) => (o.castShadow = true));
+    scene.add(group);
+    const board = { board: true, t: stop.t, group, frameMaterial, screenMaterial, curScale: 1, curScreen: 1, pose: null, stop };
+    textureLoader.load(stop.shot.src, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      screenMaterial.map = texture;
+      screenMaterial.needsUpdate = true;
+    });
+    return board;
+  }
+
+  const projectPins = stops.map((stop, i) => {
+    const pin = stop.shot
+      ? makeBoard(stop)
+      : makePin({ t: stop.t, side: i % 2 ? 4.5 : -4.5, height: 6, headRadius: 1.25, ringColorKey: "route" });
+    pin.el = stop.el;
+    pin.name = stop.el.querySelector("h4")?.textContent.trim() ?? "";
     return pin;
   });
+  const boards = projectPins.filter((pin) => pin.board);
+  const plainPins = projectPins.filter((pin) => !pin.board);
 
   /* ---------- "You are here" pulse and the car ---------- */
 
@@ -326,7 +402,7 @@ function start() {
     routeMaterial.emissive.set(p.route);
     routeMaterial.emissiveIntensity = p.routeGlow;
     poleMaterial.color.set(p.ink);
-    for (const pin of [...cityPins, ...projectPins]) pin.ringMaterial.color.set(p[pin.ringColorKey]);
+    for (const pin of [...cityPins, ...plainPins]) pin.ringMaterial.color.set(p[pin.ringColorKey]);
     for (const pin of cityPins) pin.headMaterial.color.set(p.pinFace);
     pulseMaterial.color.set(p.corn);
     carBodyMaterial.color.set(p.corn);
@@ -374,6 +450,16 @@ function start() {
     return (span * h) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * mapWidth * 0.86);
   }
 
+  function boardPose(board) {
+    const { stop } = board;
+    const target = stop.boardCenter.clone().lerp(curve.getPointAt(stop.t), 0.3);
+    target.y = (BOARD.legs + BOARD.height / 2) * 0.85;
+    const d = clamp(fitDistance(BOARD.width * 1.4), 44, 110);
+    const pos = target.clone().addScaledVector(stop.facing, d);
+    pos.y += d * 0.32;
+    return pose(pos, target);
+  }
+
   // Full quality to start; drops to lighter settings if frames come too slowly.
   let lowQuality = false;
 
@@ -405,6 +491,7 @@ function start() {
     const d = fitDistance(wide ? 205 : 165);
     overview = pose(new THREE.Vector3(2, 0, 0).addScaledVector(new THREE.Vector3(0, 0.6, 1).normalize(), d), new THREE.Vector3(2, 0, 0));
     oblique = pose(new THREE.Vector3(8, 0, 0).addScaledVector(new THREE.Vector3(-0.6, 0.9, 0.85).normalize(), d * 1.02), new THREE.Vector3(8, 0, 0));
+    for (const board of boards) board.pose = boardPose(board);
   }
 
   // Each anchor is a spot on the page with the view that goes with it.
@@ -425,7 +512,7 @@ function start() {
     } else {
       const pin = projectPins[stopEls.indexOf(li)];
       const p = drivePose(pin.t);
-      anchors.push({ el: li, pose: () => p, car: pin.t, pin });
+      anchors.push({ el: li, pose: () => (pin.board ? pin.pose : p), car: pin.t, pin });
     }
   }
   anchors.push({ el: document.querySelector("#contact-title"), pose: () => endPose, car: 1 });
@@ -457,6 +544,7 @@ function start() {
   const startTime = performance.now();
   let carT = 0;
   let carShown = 0;
+  let carSize = 3;
   let last = performance.now();
   let started = false;
 
@@ -525,15 +613,25 @@ function start() {
     scene.fog.near = dist * 0.8;
     scene.fog.far = dist * 1.55;
 
-    // The route draws itself in when the page opens.
-    drawn = still ? 1 : clamp((now - startTime - 300) / 1800, 0, 1);
+    // The route draws itself in when the page opens, in step with the odometer intro (script.js) if it plays.
+    const intro = root.classList.contains("intro");
+    const driving = intro && !root.classList.contains("intro-out") && !still;
+    const drive = window.introDrive;
+    if (still) drawn = 1;
+    else if (driving) drawn = drive ? clamp((now - drive.start) / drive.duration, 0, 1) : 0;
+    else if (intro || drive) drawn = 1;
+    else drawn = clamp((now - startTime - 300) / 1800, 0, 1);
     const segments = Math.round(smooth(drawn) * ROUTE_SEGMENTS);
     routeGeometry.setDrawRange(0, segments * ROUTE_RADIAL * 6);
 
-    // The car drives along the route while you read the projects.
+    // The car drives along the route while you read the projects, and leads the route in during the intro.
+    const introCar = driving && drive ? smooth(drawn) : null;
     const carGoal = a.car ?? b.car;
-    const carVisible = carGoal !== null && !still && (a.car !== null || mix > 0.5);
-    if (carGoal !== null) {
+    const carVisible = introCar !== null || (carGoal !== null && !still && (a.car !== null || mix > 0.5));
+    carSize += ((introCar !== null ? 3 : 1.3) - carSize) * (1 - Math.exp(-dt * 4));
+    if (introCar !== null) {
+      carT = introCar;
+    } else if (carGoal !== null) {
       const goal = a.car !== null && b.car !== null ? THREE.MathUtils.lerp(a.car, b.car, mix) : carGoal;
       carT += (goal - carT) * (1 - Math.exp(-dt * 3.5));
     }
@@ -546,7 +644,7 @@ function start() {
       tmp.copy(car.position).add(curve.getTangentAt(t));
       tmp.y = car.position.y;
       car.lookAt(tmp);
-      car.scale.setScalar(1.3 * carShown);
+      car.scale.setScalar(carSize * carShown);
     }
 
     // Pins react to scrolling, hovering, and the skill filter.
@@ -556,6 +654,19 @@ function start() {
     for (const pin of projectPins) {
       const match = pin.el.classList.contains("is-match");
       const isActive = pin === active;
+      const ease = still ? 1 : 1 - Math.exp(-dt * 8);
+      if (pin.board) {
+        // Billboards grow a little when they're the one you're reading, and switch off when the filter skips them.
+        const scale = filtering ? (match ? 1.1 : 0.9) : isActive ? 1.08 : 1;
+        const screen = filtering && !match ? 0.4 : 1;
+        pin.curScale += (scale - pin.curScale) * ease;
+        pin.curScreen += (screen - pin.curScreen) * ease;
+        pin.group.scale.setScalar(pin.curScale);
+        pin.screenMaterial.color.setScalar(pin.curScreen * palette.screen);
+        const lit = pin.el.classList.contains("is-passed") || (filtering && match) || isActive;
+        pin.frameMaterial.color.set(lit ? palette.corn : palette.pinFace);
+        continue;
+      }
       let height = 6;
       let scale = 1;
       let opacity = 1;
@@ -568,7 +679,6 @@ function start() {
         height = Math.max(height, 8.5);
         scale = Math.max(scale, 1.45);
       }
-      const ease = still ? 1 : 1 - Math.exp(-dt * 8);
       pin.curHeight += (height - pin.curHeight) * ease;
       pin.curScale += (scale - pin.curScale) * ease;
       pin.curOpacity += (opacity - pin.curOpacity) * ease;
@@ -594,7 +704,8 @@ function start() {
     }
     if (active) {
       if (projectLabel.textContent !== active.name) projectLabel.textContent = active.name;
-      placeLabel(projectLabel, tmp.copy(active.group.position).setY(active.curHeight + 3.4), true);
+      const labelY = active.board ? (BOARD.legs + BOARD.height + 1.8) * active.curScale : active.curHeight + 3.4;
+      placeLabel(projectLabel, tmp.copy(active.group.position).setY(labelY), true);
     } else {
       projectLabel.classList.remove("is-visible");
     }
@@ -611,6 +722,7 @@ function start() {
   requestAnimationFrame((t) => {
     last = t;
     frame(t);
+    document.dispatchEvent(new Event("world:ready")); // script.js starts the odometer on this
   });
 }
 
