@@ -7,7 +7,11 @@ A one-page portfolio in plain HTML, CSS, and JavaScript. There's no build step: 
 - `index.html`: all the words on the page. Each project is an `<li class="stop">` in the Projects section.
 - `styles.css`: colors, fonts, and layout. The color palette is at the top.
 - `script.js`: the light/dark switch, skill highlighting, the route filling in as you scroll, and the email Copy button.
+- `world.js`: the 3D map behind the page (farm fields, the route, the two towns, a pin per project, and the car). The camera follows the section you're reading. If a browser can't run WebGL, the page stays 2D.
+- `vendor/`: a minified copy of [Three.js](https://threejs.org) 0.187.0 and its MIT license.
 - `favicon.svg`: the tab icon.
+
+If you add a project, also add its spot on the route to `stopTs` in `world.js` (a number from 0 at Wheeling to 1 at Urbana-Champaign).
 
 ## Add or change a project
 

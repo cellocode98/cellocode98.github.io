@@ -15,6 +15,10 @@
   --on-route: light-dark(#ffffff, #0f1726);
   --corn: light-dark(#edb92b, #f2c744);
   --on-corn: #18223a;
+  /* The visible "side" of raised buttons and lettering */
+  --edge: light-dark(#18223a, #4a5a7e);
+  --route-edge: light-dark(#13298f, #4b64d4);
+  --sign-green: #1f6b45;
 
   --font: "Overpass", "Segoe UI", system-ui, sans-serif;
   --wrap: 72rem;
@@ -175,10 +179,19 @@ a:hover { color: var(--route-strong); }
 
 .hero { padding-block: clamp(4rem, 12vw, 8rem) clamp(3.5rem, 9vw, 6rem); }
 
+/* Raised lettering, like the letters on a road sign. */
 .hero h1 {
   font-size: clamp(3.25rem, 11.5vw, 8rem);
-  line-height: 0.92;
+  line-height: 0.95;
   letter-spacing: -0.035em;
+  text-shadow:
+    0.007em 0.007em 0 var(--route),
+    0.014em 0.014em 0 var(--route),
+    0.021em 0.021em 0 var(--route),
+    0.028em 0.028em 0 var(--route),
+    0.035em 0.035em 0 var(--route),
+    0.042em 0.042em 0 var(--route-edge),
+    0.05em 0.07em 0.06em color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .role {
@@ -202,6 +215,7 @@ a:hover { color: var(--route-strong); }
   padding: 0.55rem 1.15rem 0.45rem;
   border: 2px solid var(--ink);
   border-radius: var(--radius);
+  background: var(--paper);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -214,11 +228,33 @@ a:hover { color: var(--route-strong); }
   border-color: var(--route);
   background: var(--route);
   color: var(--on-route);
+  --plate-edge: var(--route-edge);
 }
 .button-primary:hover {
   border-color: var(--route-strong);
   background: var(--route-strong);
   color: var(--on-route);
+}
+
+/* Buttons are raised plates that press down when you click them. */
+.button,
+button.skill,
+.copy-button {
+  box-shadow: 0 4px 0 var(--plate-edge, var(--edge));
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.button:hover,
+button.skill:hover,
+.copy-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--plate-edge, var(--edge));
+}
+.button:active,
+button.skill:active,
+button.skill[aria-pressed="true"],
+.copy-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--plate-edge, var(--edge));
 }
 
 /* The short route in the hero: Wheeling to Urbana-Champaign */
@@ -312,6 +348,10 @@ a:hover { color: var(--route-strong); }
 .section h2 {
   font-size: clamp(2.125rem, 5vw, 3.25rem);
   letter-spacing: -0.02em;
+  text-shadow:
+    0.015em 0.015em 0 var(--route),
+    0.03em 0.03em 0 var(--route),
+    0.045em 0.045em 0 var(--route-edge);
 }
 
 .section-body { max-width: 44rem; }
@@ -402,6 +442,7 @@ a:hover { color: var(--route-strong); }
 
 button.skill {
   border-color: var(--ink);
+  background: var(--paper);
   cursor: pointer;
 }
 button.skill:hover { background: var(--panel); }
@@ -608,7 +649,7 @@ button.skill[aria-pressed="true"] .count {
   padding: 0.3rem 0.85rem 0.2rem;
   border: 2px solid var(--ink);
   border-radius: var(--radius);
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
   font-size: 0.9375rem;
@@ -631,6 +672,99 @@ button.skill[aria-pressed="true"] .count {
   font-size: 0.9375rem;
 }
 .site-footer p { max-width: 60ch; }
+
+/* The 3D map (world.js). None of this applies until the map has started. */
+
+.world,
+.world-labels,
+.world-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.world {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.has-world .world { opacity: 1; }
+.world-labels { overflow: hidden; }
+
+/* Keeps the text readable over the map. */
+.world-scrim { background: color-mix(in srgb, var(--paper) 80%, transparent); }
+
+.has-world main,
+.has-world .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.world-sign {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.3rem 0.6rem 0.15rem;
+  border-radius: 4px;
+  background: var(--route);
+  color: var(--on-route);
+  box-shadow: 0 3px 0 var(--route-edge);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.world-sign.is-visible { opacity: 1; }
+
+/* City names look like green highway guide signs. */
+.world-sign-city {
+  padding: 0.4rem 0.75rem 0.25rem;
+  background: var(--sign-green);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--sign-green), inset 0 0 0 4px #fff, 0 3px 0 #123f29;
+  font-size: 1rem;
+}
+
+.has-world .section,
+.has-world .site-footer { border-top: 0; }
+.has-world .section > .wrap,
+.has-world .site-footer > .wrap { border-top: 1px solid var(--rule); }
+.has-world .section { padding-top: 0; }
+.has-world .section > .wrap { padding-top: clamp(4rem, 10vw, 7rem); }
+.has-world .site-footer { padding-top: 0; }
+.has-world .site-footer > .wrap { padding-top: 2.5rem; }
+
+/* Wide screens: text on the left, the map on the right. */
+@media (min-width: 64rem) {
+  .has-world {
+    --content-left: clamp(1rem, 4vw, 4rem);
+    --content-width: 40rem;
+    --content-edge: calc(var(--content-left) + var(--content-width) + 2 * var(--gutter));
+  }
+  .has-world main .wrap,
+  .has-world .site-footer .wrap {
+    max-width: calc(var(--content-width) + 2 * var(--gutter));
+    margin-left: var(--content-left);
+  }
+  .has-world .section-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .has-world .section-grid > h2,
+  .has-world .section-head { position: static; }
+  .has-world .hero h1 { font-size: clamp(4rem, 7.5vw, 7rem); }
+  .has-world .world-scrim {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--paper) 94%, transparent) 0,
+      color-mix(in srgb, var(--paper) 88%, transparent) calc(var(--content-edge) - 4rem),
+      transparent calc(var(--content-edge) + 10vw)
+    );
+  }
+}
 
 /* Small screens */
 
