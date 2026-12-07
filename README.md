@@ -11,6 +11,8 @@ A one-page portfolio in plain HTML, CSS, and JavaScript. There's no build step: 
 - `vendor/`: a minified copy of [Three.js](https://threejs.org) 0.187.0 and its MIT license.
 - `favicon.svg`: the tab icon.
 
+When you change `styles.css`, `script.js`, or `world.js`, raise the `?v=` number on its link near the top of `index.html` (for example `?v=2` to `?v=3`). Browsers keep the old file for a few minutes otherwise, and a new page with an old file can look broken.
+
 If you add a project, also add its spot on the route to `stopTs` in `world.js` (a number from 0 at Wheeling to 1 at Urbana-Champaign).
 
 ## Add or change a project

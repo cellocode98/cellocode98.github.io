@@ -84,6 +84,15 @@ function start() {
   scrim.className = "world-scrim";
   document.body.prepend(canvas, labels, scrim);
 
+  // If an older, cached copy of styles.css is in use, the map has no place to sit. Stay 2D.
+  if (getComputedStyle(canvas).position !== "fixed") {
+    canvas.remove();
+    labels.remove();
+    scrim.remove();
+    renderer.dispose();
+    return;
+  }
+
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xffffff, 100, 400);
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 4000);
